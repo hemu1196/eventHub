@@ -1,102 +1,80 @@
-# 🎪 EventHub — College Event Registration & Ticketing Platform
+# EventHub — College Event Registration & Ticketing Platform
 
-> A premium, fully responsive, and highly interactive Event Registration & Ticketing Platform designed for college festivals, hackathons, seminars, and sports championships. Features a stunning dark-mode UI/UX with glassmorphism, instant branded PDF ticket generation, and seamless Supabase integration with automatic demo fallback.
+A responsive web application for browsing college events, registering participants, simulating checkout, and generating downloadable PDF tickets with QR-style layouts.
 
----
-
-## ✨ Features at a Glance
-
-* 🎨 **Premium Modern UI**: Built with React, Vite, and Tailwind CSS v4, featuring glowing gradient cards, floating animated glassmorphism shapes, custom stateful buttons, and dark mesh backgrounds.
-* 📦 **Dual Modes (Offline Demo & Database Sync)**:
-  * **Demo Mode (Default)**: Runs fully out-of-the-box using curated offline mock data for seamless vivas/presentations without database dependencies.
-  * **Supabase Database Mode**: Toggles instantly by adding keys to the `.env` file, enabling real-time event updates, registrations, and analytics.
-* 🗂️ **Event Catalog & Filtering**: Interactive search bar with real-time debounced results, visual category quick-filters, and grid/list view layouts.
-* 🎫 **Instant PDF Ticket Generation**: Generates highly styled, branded registration confirmations with a custom QR layout, auto-generated registration IDs (format: `REG-2026-XXXX`), and one-click PDF download using `jsPDF`.
-* 🛡️ **Robust Admin Portal**:
-  * Protected page `/admin` with dashboard analytics (total events, registrations, colleges involved, average fees).
-  * CRUD interfaces for adding, editing, and deleting events.
-  * Live participant registration tracking and logs with exportable list views.
-* 🔗 **SPA Routing & Vercel Fix**: Completely optimized with `vercel.json` rewrite configurations to prevent `404 Not Found` errors on page refresh.
+**Links:** [Live Demo](https://event-hub-eight-tau.vercel.app) · [Source Code](https://github.com/hemu1196/eventHub)
 
 ---
 
-## 🛠️ Tech Stack
+## Overview
 
-* **Frontend**: React 19 (Hooks, Router v7), Tailwind CSS v4, React Icons.
-* **Backend/Database**: Supabase (PostgreSQL), Row Level Security (RLS) policies.
-* **Document Generation**: `jsPDF` & `html2canvas` for client-side styled tickets.
-* **Build Tooling**: Vite 8, ESLint.
-* **Deployment**: Optimized for Vercel.
+EventHub streamlines event discovery, registration, and ticket issuance for campus festivals, hackathons, and workshops. It works out of the box in offline Demo Mode (curated mock events + `localStorage` persistence) and optionally connects to Supabase PostgreSQL when environment variables are supplied.
 
----
+## Core Features
 
-## 🚀 3-Step Setup & Deploy
+**Implemented**
+- **Event catalog & filtering:** Debounced search, category filters, and grid/list views.
+- **Dual mode:** Runs automatically with mock data when no Supabase credentials are set, or syncs with Supabase tables when configured.
+- **Registration & PDF tickets:** Client-side branded PDF ticket download using `jsPDF` and `html2canvas` with generated registration IDs (`REG-2026-XXXX`).
+- **Simulated payment flow:** Interactive checkout state simulation (`EventDetailPage.jsx`). *Note: No live Razorpay SDK or payment gateway backend is integrated.*
+- **Admin dashboard (`/admin`):** Event CRUD, summary metrics, and participant tracking with `localStorage` fallback sync.
+- **Vercel SPA routing:** Configured via `vercel.json`.
 
-### Step 1: Install & Run Locally
+**Planned**
+- Replace client-side admin password gate with Supabase Auth and server-enforced RLS policies.
+- Integrate a real payment gateway test-mode SDK (e.g., Razorpay/Stripe) with webhook verification if live payments are needed.
+- Add automated component tests and a GitHub Actions build workflow.
 
-1. Open your terminal in the project directory and install the packages:
-   ```bash
-   npm install
-   ```
-2. Start the local development server:
-   ```bash
-   npm run dev
-   ```
-3. Open `http://localhost:5173` in your browser.
-   * *Note: The app will load with mock data in **Demo Mode** instantly.*
+## Technology Stack
 
----
+| Layer | Technology | Purpose |
+|---|---|---|
+| Frontend | React 19, React Router v7, Tailwind CSS v4, Vite 8 | Responsive SPA and UI styling |
+| Tickets | `jsPDF`, `html2canvas` | Client-side PDF ticket export |
+| Database (Optional) | Supabase (`@supabase/supabase-js`) | PostgreSQL event & registration persistence |
+| Deployment | Vercel | Static hosting and SPA rewrites |
 
-### Step 2: Connect Supabase Database (Optional)
+## Screenshot
 
-1. Create a free account at [Supabase](https://supabase.com/).
-2. Create a new project named **EventHub**.
-3. In the Supabase Dashboard, go to **SQL Editor** > **New Query**, paste the contents of `schema.sql`, and click **Run**. This will set up:
-   * `events` and `registrations` tables.
-   * Proper indexing for faster searches.
-   * Row-Level Security (RLS) policies for anonymous reads & inserts.
-   * Premium seed data of 6 college events.
-4. Copy the API credentials from **Project Settings** > **API**.
-5. Create a `.env` file in the root of the project by copying `.env.example`:
-   ```bash
-   cp .env.example .env
-   ```
-6. Add your Supabase credentials:
+![EventHub live web interface](docs/screenshots/eventhub-live.png)
+*Live app deployed on Vercel (`event-hub-eight-tau.vercel.app`).*
+
+## Getting Started
+
+### Demo Mode (Default)
+```bash
+git clone https://github.com/hemu1196/eventHub.git
+cd eventHub
+npm install
+npm run dev
+```
+Open `http://localhost:5173`.
+
+### Optional Supabase Mode
+1. Create a Supabase project and execute `schema.sql` in the SQL Editor.
+2. Copy `.env.example` to `.env` and populate:
    ```env
    VITE_SUPABASE_URL=https://your-project-id.supabase.co
    VITE_SUPABASE_ANON_KEY=your-anon-key-here
    ```
-7. Restart your development server (`npm run dev`). The app will now sync with your Supabase database in real-time!
+3. Restart `npm run dev`.
 
----
+### Build & Lint
+```bash
+npm run build
+npm run lint
+```
 
-### Step 3: Deploy to GitHub & Vercel
+## Security Notes & Limitations
 
-#### Pushing to GitHub
-1. Create a new, blank repository on [GitHub](https://github.com/new).
-2. Open your terminal in the project directory and run:
-   ```bash
-   git add .
-   git commit -m "Initial commit of EventHub Portal"
-   git branch -M main
-   git remote add origin <your-github-repo-url>
-   git push -u origin main
-   ```
+- **Client-side admin demo gate:** `/admin` uses a hardcoded demo password (`admin123`) checked in `src/pages/AdminPage.jsx`. This is intended solely for local/classroom demos and is not suitable for securing real event data.
+- **Simulated payments:** Checkout states simulate Razorpay-style payment flow in frontend state; no real transactions occur.
+- **No automated tests or CI workflow** are currently configured.
 
-#### Launching on Vercel
-1. Log in to [Vercel](https://vercel.com).
-2. Click **Add New** > **Project** and import your GitHub repository.
-3. *(Optional)* If you connected Supabase, expand the **Environment Variables** section and add:
-   * `VITE_SUPABASE_URL`
-   * `VITE_SUPABASE_ANON_KEY`
-4. Click **Deploy**. Vercel will build the project and deliver a live, production-ready URL!
+## Author
 
----
+**Hemachandra Pinjala** ([@hemu1196](https://github.com/hemu1196))
 
-## 🔑 Key Details for Your Viva
+## License
 
-* 🔐 **Admin Access**:
-  * Path: `/admin`
-  * Password: `admin123` *(Note: The password can be easily modified/verified in `src/pages/AdminPage.jsx`)*
-* 🎫 **Ticket ID Generation**: Autogenerated format `REG-2026-XXXX` where `XXXX` is a randomized 4-digit number.
-* 📦 **Fallback Logic**: Written cleanly inside `useEffect` in pages (e.g. `HomePage`, `EventsPage`, `EventDetailPage`). If the Supabase fetch fails due to lack of connection or missing environment keys, the catch block sets the state to the local `mockEvents` dataset so the platform never crashes.
+No license file is currently included in this repository. All rights remain reserved by the author unless a license is explicitly added.
